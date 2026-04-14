@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buenas prácticas de SCM 4.0 en Colombia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul-oscuro: #0A1628;
+    --azul-medio: #1A3A5C;
+    --azul-acento: #1E6FBF;
+    --dorado: #C8973A;
+    --dorado-claro: #F0C060;
+    --verde: #1A7A4A;
+    --rojo: #B03030;
+    --gris-claro: #F0F4F8;
+    --blanco: #FFFFFF;
+    --texto-oscuro: #0A1628;
+    --texto-gris: #4A6080;
+    --sombra: 0 4px 24px rgba(10,22,40,0.13);
+    --sombra-hover: 0 8px 36px rgba(10,22,40,0.22);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #EEF2F7;
+    color: var(--texto-oscuro);
+    min-height: 100vh;
+  }
+
+  /* ── ENCABEZADO ── */
+  .header {
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 60%, #1A4A7A 100%);
+    color: white;
+    padding: 40px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border: 2px solid rgba(200,151,58,0.25);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 160px; height: 160px;
+    border: 1.5px solid rgba(200,151,58,0.15);
+    border-radius: 50%;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(200,151,58,0.2);
+    border: 1px solid var(--dorado);
+    color: var(--dorado-claro);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 38px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .header h1 span { color: var(--dorado-claro); }
+  .header-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .meta-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+  }
+  .meta-pill strong { color: var(--dorado-claro); }
+
+  /* ── LAYOUT PRINCIPAL ── */
+  .main {
+    padding: 32px 32px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ── NODO CENTRAL ── */
+  .nodo-central {
+    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    color: white;
+    border-radius: 16px;
+    padding: 28px 36px;
+    text-align: center;
+    box-shadow: var(--sombra);
+    margin-bottom: 32px;
+    position: relative;
+    border: 2px solid var(--dorado);
+  }
+  .nodo-central h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--dorado-claro);
+    margin-bottom: 6px;
+  }
+  .nodo-central p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+  .nodo-central-icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+
+  /* ── GRID DE RAMAS ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  /* ── RAMA / TARJETA ── */
+  .rama {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: flex;
+    flex-direction: column;
+  }
+  .rama:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sombra-hover);
+  }
+
+  .rama-header {
+    padding: 18px 22px 14px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .rama-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .rama-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .rama-header p {
+    font-size: 11.5px;
+    color: var(--texto-gris);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .rama-body {
+    padding: 0 22px 18px;
+    flex: 1;
+  }
+
+  /* ── SUBNODOS ── */
+  .subnodo {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .subnodo:last-child { margin-bottom: 0; }
+  .subnodo-titulo {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .subnodo-titulo::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .subnodo-texto {
+    font-size: 12px;
+    line-height: 1.55;
+    font-weight: 400;
+  }
+  .dato-num {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin: 2px 2px 0 0;
+  }
+
+  /* ── COLORES POR RAMA ── */
+  /* GENERALIDADES — azul */
+  .rama-azul .rama-header { background: #EBF3FB; border-left: 4px solid var(--azul-acento); }
+  .rama-azul .rama-icon { background: var(--azul-acento); }
+  .rama-azul .rama-header h3 { color: var(--azul-medio); }
+  .rama-azul .subnodo { background: #F0F6FC; }
+  .rama-azul .subnodo-titulo { color: var(--azul-medio); }
+  .rama-azul .subnodo-titulo::before { background: var(--azul-acento); }
+  .rama-azul .dato-num { background: #D0E8F7; color: var(--azul-medio); }
+
+  /* TECNOLOGÍAS — dorado */
+  .rama-dorado .rama-header { background: #FBF5E6; border-left: 4px solid var(--dorado); }
+  .rama-dorado .rama-icon { background: var(--dorado); }
+  .rama-dorado .rama-header h3 { color: #7A5010; }
+  .rama-dorado .subnodo { background: #FBF6EC; }
+  .rama-dorado .subnodo-titulo { color: #7A5010; }
+  .rama-dorado .subnodo-titulo::before { background: var(--dorado); }
+  .rama-dorado .dato-num { background: #F5E6C0; color: #7A5010; }
+
+  /* CASOS DE ÉXITO — verde */
+  .rama-verde .rama-header { background: #EBF7F1; border-left: 4px solid var(--verde); }
+  .rama-verde .rama-icon { background: var(--verde); }
+  .rama-verde .rama-header h3 { color: #0F4A2A; }
+  .rama-verde .subnodo { background: #EFF9F4; }
+  .rama-verde .subnodo-titulo { color: #0F4A2A; }
+  .rama-verde .subnodo-titulo::before { background: var(--verde); }
+  .rama-verde .dato-num { background: #C5ECD8; color: #0F4A2A; }
+
+  /* RETOS — rojo */
+  .rama-rojo .rama-header { background: #FBF0F0; border-left: 4px solid var(--rojo); }
+  .rama-rojo .rama-icon { background: var(--rojo); }
+  .rama-rojo .rama-header h3 { color: #6A1010; }
+  .rama-rojo .subnodo { background: #FDF2F2; }
+  .rama-rojo .subnodo-titulo { color: #6A1010; }
+  .rama-rojo .subnodo-titulo::before { background: var(--rojo); }
+  .rama-rojo .dato-num { background: #F5D0D0; color: #6A1010; }
+
+  /* HOJA DE RUTA — gris azulado */
+  .rama-gris .rama-header { background: #EFF2F7; border-left: 4px solid #5A7AAA; }
+  .rama-gris .rama-icon { background: #5A7AAA; }
+  .rama-gris .rama-header h3 { color: #2A3A5A; }
+  .rama-gris .subnodo { background: #F2F5FA; }
+  .rama-gris .subnodo-titulo { color: #2A3A5A; }
+  .rama-gris .subnodo-titulo::before { background: #5A7AAA; }
+  .rama-gris .dato-num { background: #D0DAEE; color: #2A3A5A; }
+
+  /* POLÍTICA PÚBLICA — índigo */
+  .rama-indigo .rama-header { background: #F0EFF9; border-left: 4px solid #5548AA; }
+  .rama-indigo .rama-icon { background: #5548AA; }
+  .rama-indigo .rama-header h3 { color: #2A2060; }
+  .rama-indigo .subnodo { background: #F4F3FA; }
+  .rama-indigo .subnodo-titulo { color: #2A2060; }
+  .rama-indigo .subnodo-titulo::before { background: #5548AA; }
+  .rama-indigo .dato-num { background: #D8D4F0; color: #2A2060; }
+
+  /* ── DIVISOR ── */
+  .divisor {
+    text-align: center;
+    margin: 28px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .divisor::before, .divisor::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #C8973A, transparent);
+  }
+  .divisor span {
+    font-family: 'Playfair Display', serif;
+    color: var(--dorado);
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  /* ── TABLA COMPARATIVA ── */
+  .tabla-wrap {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    margin-top: 8px;
+  }
+  .tabla-titulo {
+    background: linear-gradient(135deg, var(--azul-oscuro), var(--azul-medio));
+    color: white;
+    padding: 14px 22px;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: #EBF3FB;
+    color: var(--azul-medio);
+    font-weight: 700;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--azul-acento);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+  }
+  tbody tr:nth-child(even) { background: #F8FAFB; }
+  tbody tr:hover { background: #EBF3FB; transition: background 0.2s; }
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #E8EEF5;
+    color: var(--texto-oscuro);
+    line-height: 1.45;
+  }
+  tbody td:first-child { font-weight: 600; color: var(--azul-medio); }
+  .badge-pos {
+    display: inline-block;
+    background: var(--azul-acento);
+    color: white;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-ok {
+    display: inline-block;
+    background: #C5ECD8;
+    color: #0F4A2A;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-warn {
+    display: inline-block;
+    background: #F5E6C0;
+    color: #7A5010;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* ── PIE ── */
+  .footer-mapa {
+    margin-top: 36px;
+    background: var(--azul-oscuro);
+    border-radius: 14px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .footer-mapa strong { color: var(--dorado-claro); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .header { padding: 28px 20px 24px; }
+    .main { padding: 20px 14px 36px; }
+    .header-meta { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ENCABEZADO -->
+<div class="header">
+  <div class="header-badge">Mapa Conceptual — Paso 6 | Tarea 3</div>
+  <h1>Buenas prácticas de <span>SCM 4.0</span><br>en Colombia</h1>
+  <p class="header-sub">Cadena de Suministro 4.0 · Industria 4.0 · Logística Digital · Hoja de Ruta BID</p>
+  <div class="header-meta">
+    <div class="meta-pill">📚 Fuente principal: <strong>Calatayud & Katz, BID 2019</strong></div>
+    <div class="meta-pill">🎓 Curso: <strong>228003 UNAD</strong></div>
+    <div class="meta-pill">🗓 <strong>Abril 2026</strong></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- NODO CENTRAL -->
+  <div class="nodo-central">
+    <div class="nodo-central-icon">🇨🇴</div>
+    <h2>Cadena de Suministro 4.0 en Colombia</h2>
+    <p>Estado actual, tecnologías adoptadas, casos de éxito, retos y hoja de ruta según el BID (Calatayud & Katz, 2019)</p>
+  </div>
+
+  <!-- GRID PRINCIPAL -->
+  <div class="grid">
+
+    <!-- ── GENERALIDADES ── -->
+    <div class="rama rama-azul">
+      <div class="rama-header">
+        <div class="rama-icon">🌍</div>
+        <div>
+          <h3>Generalidades del país</h3>
+          <p>Contexto económico y logístico</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">Desempeño Logístico (LPI)</div>
+          <div class="subnodo-texto">
+            Colombia ocupa la posición <span class="dato-num">58° / 160</span> países según el LPI del Banco Mundial (2023). Refleja avances en aduanas y trazabilidad, pero rezago en infraestructura vial.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Costo logístico nacional</div>
+          <div class="subnodo-texto">
+            Los costos logísticos representan aproximadamente <span class="dato-num">~12.8% del PIB</span>, superior al promedio de países OCDE (<span class="dato-num">8%</span>), lo que reduce competitividad exportadora.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Infraestructura digital</div>
+          <div class="subnodo-texto">
+            Cobertura 4G estimada en <span class="dato-num">76% del territorio</span>. Penetración de internet: <span class="dato-num">72%</span> de hogares urbanos. Brechas críticas en zonas rurales y regiones periféricas.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Adopción tecnológica general</div>
+          <div class="subnodo-texto">
+            Colombia registra un índice de adopción tecnológica del <span class="dato-num">50%</span>, segundo en la región detrás de Argentina (53%), según el ITBA (2024). Las grandes empresas lideran frente a las PyMEs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TECNOLOGÍAS ADOPTADAS ── -->
+    <div class="rama rama-dorado">
+      <div class="rama-header">
+        <div class="rama-icon">⚙️</div>
+        <div>
+          <h3>Tecnologías SCM 4.0 adoptadas</h3>
+          <p>Estado de implementación por tecnología</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">IoT — Internet de las Cosas</div>
+          <div class="subnodo-texto">
+            Más de <span class="dato-num">18.000 vehículos</span> de carga monitoreados con GPS en tiempo real. Sensores de cadena de frío en sector alimentos y farmacéutico. Adopción liderada por Grupo Nutresa y Alpina.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Big Data y Data Analytics</div>
+          <div class="subnodo-texto">
+            Grupo Éxito implementó análisis predictivo para gestión de inventarios en <span class="dato-num">+600 puntos</span> de venta. Reducción de desabastecimiento estimada en <span class="dato-num">18%</span>.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Inteligencia Artificial</div>
+          <div class="subnodo-texto">
+            Rappi utiliza IA para optimización de rutas de última milla: reducción de <span class="dato-num">20%</span> en tiempos de despacho. Bancolombia y Grupo Bolívar aplican IA en gestión de riesgo de proveedores.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Cloud Computing</div>
+          <div class="subnodo-texto">
+            <span class="dato-num">65%</span> de las grandes empresas colombianas usan AWS o Azure para sus plataformas logísticas. Adopción en PyMEs: solo <span class="dato-num">28%</span> utiliza alguna solución en la nube para SCM.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Automatización y robótica</div>
+          <div class="subnodo-texto">
+            Incipiente en centros de distribución de retail (Grupo Éxito, Mercado Libre CO). <span class="dato-num">~12%</span> de los centros de distribución del país tienen algún nivel de automatización.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CASOS DE ÉXITO ── -->
+    <div class="rama rama-verde">
+      <div class="rama-header">
+        <div class="rama-icon">🏆</div>
+        <div>
+          <h3>Casos de éxito en Colombia</h3>
+          <p>Empresas y sectores líderes en SCM 4.0</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">Grupo Nutresa — Sector alimentos</div>
+          <div class="subnodo-texto">
+            Implementó ERP integrado con IoT y sensores de bodegaje. Resultado: <span class="dato-num">-18%</span> en costos de almacenamiento y <span class="dato-num">+25%</span> en eficiencia de despacho a nivel nacional.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Postobón — Distribución masiva</div>
+          <div class="subnodo-texto">
+            TMS (Transportation Management System) digital en <span class="dato-num">32 plantas</span> del país. Logró <span class="dato-num">+22%</span> de eficiencia en rutas de distribución y reducción de <span class="dato-num">15%</span> en consumo de combustible.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Renault-Sofasa — Automotriz</div>
+          <div class="subnodo-texto">
+            Planta de Envigado (Antioquia): implementación de manufactura 4.0 con sistemas MES y trazabilidad de componentes. Cadena de suministro de proveedores digitalmente integrada con <span class="dato-num">+80 proveedores</span> nacionales.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">VUCE — Digitalización aduanera</div>
+          <div class="subnodo-texto">
+            Ventanilla Única de Comercio Exterior centraliza <span class="dato-num">+40 trámites</span> aduaneros. Reducción de tiempos de trámite del <span class="dato-num">30%</span>. Caso reconocido por el BID como buena práctica de facilitación del comercio.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Rappi — Logística de última milla</div>
+          <div class="subnodo-texto">
+            Plataforma con <span class="dato-num">+25 millones</span> de usuarios en LATAM. Colombia es su mercado principal. IA para asignación dinámica de rutas: <span class="dato-num">-20%</span> tiempo de entrega y <span class="dato-num">+35%</span> tasa de entregas exitosas.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RETOS Y BARRERAS ── -->
+    <div class="rama rama-rojo">
+      <div class="rama-header">
+        <div class="rama-icon">⚠️</div>
+        <div>
+          <h3>Retos y barreras estructurales</h3>
+          <p>Obstáculos para la SCM 4.0 plena</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">Brecha digital PyMEs</div>
+          <div class="subnodo-texto">
+            Solo el <span class="dato-num">23%</span> de las PyMEs colombianas usa TIC avanzadas en logística. Las PyMEs representan el <span class="dato-num">95%</span> del tejido empresarial. Sin ellas no hay transformación sistémica de la SCM.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Infraestructura vial deficiente</div>
+          <div class="subnodo-texto">
+            Solo el <span class="dato-num">17%</span> de la red vial está pavimentada. Las carreteras de tercer orden —críticas para el transporte rural de alimentos y materias primas— están en <span class="dato-num">80%</span> en mal estado.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Déficit de capital humano TIC</div>
+          <div class="subnodo-texto">
+            Déficit estimado de <span class="dato-num">60.000 profesionales</span> en TI y logística digital. Solo el <span class="dato-num">12%</span> de los técnicos en transporte y logística tienen formación en tecnologías 4.0 (MinCIT, 2022).
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Concientización empresarial baja</div>
+          <div class="subnodo-texto">
+            Según el BID (2019), la concientización sobre SCM 4.0 en el sector privado colombiano —especialmente PyMEs y empresas de transporte— es baja comparada con economías avanzadas. El sector transportista terrestre muestra el mayor rezago.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Fragmentación de plataformas</div>
+          <div class="subnodo-texto">
+            Baja interoperabilidad entre sistemas de los distintos actores de la cadena. El <span class="dato-num">68%</span> de las empresas medianas opera con sistemas ERP desconectados de sus proveedores y clientes.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HOJA DE RUTA BID ── -->
+    <div class="rama rama-gris">
+      <div class="rama-header">
+        <div class="rama-icon">🗺️</div>
+        <div>
+          <h3>Hoja de ruta BID para Colombia</h3>
+          <p>Recomendaciones por plazo según Calatayud & Katz (2019)</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">Corto plazo (1-2 años)</div>
+          <div class="subnodo-texto">
+            <span class="dato-num">1</span> Digitalización completa de aduanas y puertos (VUCE 2.0).<br>
+            <span class="dato-num">2</span> Programa de concientización SCM 4.0 para PyMEs en 5 regiones piloto.<br>
+            <span class="dato-num">3</span> Estándares de interoperabilidad para plataformas logísticas nacionales.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Mediano plazo (3-5 años)</div>
+          <div class="subnodo-texto">
+            <span class="dato-num">1</span> Centros de tecnología logística 4.0 en Bogotá, Medellín, Barranquilla y Cali.<br>
+            <span class="dato-num">2</span> Formación de <span class="dato-num">20.000</span> técnicos en logística digital.<br>
+            <span class="dato-num">3</span> Corredores logísticos multimodales inteligentes (Bogotá–Buenaventura).
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Largo plazo (5-10 años)</div>
+          <div class="subnodo-texto">
+            <span class="dato-num">1</span> Ecosistema SCM 4.0 integrado: todos los actores conectados digitalmente.<br>
+            <span class="dato-num">2</span> Reducción del costo logístico al <span class="dato-num">9% del PIB</span>.<br>
+            <span class="dato-num">3</span> Posición LPI: escalar al <span class="dato-num">top 40</span> mundial.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── POLÍTICA PÚBLICA ── -->
+    <div class="rama rama-indigo">
+      <div class="rama-header">
+        <div class="rama-icon">🏛️</div>
+        <div>
+          <h3>Política pública e iniciativas</h3>
+          <p>Marco regulatorio y programas gubernamentales</p>
+        </div>
+      </div>
+      <div class="rama-body">
+        <div class="subnodo">
+          <div class="subnodo-titulo">Plan Nacional de Logística 2022-2032</div>
+          <div class="subnodo-texto">
+            MinCIT lidera el plan con inversión estimada de <span class="dato-num">$12 billones COP</span>. Prioridades: digitalización portuaria, corredores multimodales y modernización del transporte de carga terrestre.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Política de Gobierno Digital</div>
+          <div class="subnodo-texto">
+            MinTIC implementa la Política de Gobierno Digital que incluye el fortalecimiento del ecosistema de datos e interoperabilidad para el comercio y la logística. Meta: <span class="dato-num">100%</span> de trámites de comercio exterior digitalizados para 2026.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Zonas Francas Digitales</div>
+          <div class="subnodo-texto">
+            <span class="dato-num">3 zonas francas</span> digitales activas con incentivos tributarios para inversión en TIC logísticas. Están ubicadas en Bogotá, Medellín y Barranquilla, atrayendo empresas de tecnología logística internacionales.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Agenda de Conectividad Logística</div>
+          <div class="subnodo-texto">
+            Colombia adhirió al marco del Foro Económico Mundial para SCM 4.0 en 2019. Participó en los talleres BID de Buenos Aires y Bogotá que dieron origen a la hoja de ruta regional. Cooperación técnica activa con el BID y la OCDE.
+          </div>
+        </div>
+        <div class="subnodo">
+          <div class="subnodo-titulo">Programa de Transformación PyME</div>
+          <div class="subnodo-texto">
+            iNNpulsa Colombia y MinCIT cofinancian proyectos de digitalización logística en PyMEs con recursos de hasta <span class="dato-num">$500 millones COP</span> por empresa. Beneficiadas en 2022-2024: <span class="dato-num">+1.200 empresas</span>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- DIVISOR -->
+  <div class="divisor">
+    <span>▸ Indicadores clave de SCM 4.0 en Colombia</span>
+  </div>
+
+  <!-- TABLA COMPARATIVA -->
+  <div class="tabla-wrap">
+    <div class="tabla-titulo">📊 Resumen cuantitativo — SCM 4.0 en Colombia</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>Valor / Dato</th>
+          <th>Estado</th>
+          <th>Fuente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Posición LPI Banco Mundial</td><td>58° / 160 países</td><td><span class="badge-warn">En desarrollo</span></td><td>Banco Mundial, 2023</td></tr>
+        <tr><td>Costo logístico / PIB</td><td>~12.8%</td><td><span class="badge-warn">Alto (meta: 9%)</span></td><td>DNP / BID, 2022</td></tr>
+        <tr><td>Adopción TIC general</td><td>50% de empresas</td><td><span class="badge-ok">2° en LATAM</span></td><td>ITBA, 2024</td></tr>
+        <tr><td>PyMEs con TIC avanzadas en logística</td><td>23%</td><td><span class="badge-warn">Crítico</span></td><td>MinCIT / BID, 2019</td></tr>
+        <tr><td>Cobertura 4G territorial</td><td>76%</td><td><span class="badge-warn">Media</span></td><td>MinTIC, 2023</td></tr>
+        <tr><td>Carreteras pavimentadas</td><td>17% de la red vial</td><td><span class="badge-warn">Crítico</span></td><td>INVIAS, 2022</td></tr>
+        <tr><td>Trámites aduaneros digitalizados (VUCE)</td><td>+40 trámites</td><td><span class="badge-ok">Avanzado</span></td><td>DIAN / MinCIT, 2023</td></tr>
+        <tr><td>Déficit de profesionales TIC logística</td><td>~60.000 personas</td><td><span class="badge-warn">Alto</span></td><td>MinCIT, 2022</td></tr>
+        <tr><td>Vehículos con monitoreo GPS activo</td><td>+18.000 unidades</td><td><span class="badge-ok">Creciente</span></td><td>Mintransporte, 2022</td></tr>
+        <tr><td>Grandes empresas en la nube (AWS/Azure)</td><td>65%</td><td><span class="badge-ok">Bueno</span></td><td>IDC Colombia, 2023</td></tr>
+        <tr><td>Centros de distribución automatizados</td><td>~12% del total</td><td><span class="badge-warn">Bajo</span></td><td>Calatayud & Katz, 2019</td></tr>
+        <tr><td>PyMEs beneficiadas por iNNpulsa (digital)</td><td>+1.200 empresas</td><td><span class="badge-ok">En progreso</span></td><td>iNNpulsa, 2024</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PIE DEL MAPA -->
+  <div class="footer-mapa">
+    <div style="font-size:24px; flex-shrink:0;">📋</div>
+    <div>
+      <strong>Referencias bibliográficas:</strong> Calatayud, A., & Katz, R. (2019). <em>Cadena de suministro 4.0: Mejores prácticas internacionales y hoja de ruta para América Latina.</em> Banco Interamericano de Desarrollo. https://doi.org/10.18235/0001956 | Banco Mundial (2023). <em>Logistics Performance Index.</em> | MinCIT (2022). <em>Plan Nacional de Logística 2022-2032.</em> | ITBA (2024). <em>Índice de Adopción Tecnológica en América Latina.</em> | iNNpulsa Colombia (2024). <em>Informe de impacto — Programa de Transformación PyME.</em> | Elaborado en el marco de la Tarea 3, Curso 228003, UNAD — Abril 2026.
+    </div>
+  </div>
+
+</div><!-- /main -->
+</body>
+</html>
